@@ -66,6 +66,37 @@ def choose_option(number: int) -> None:
     )
 
 
+CHOICE_CURSOR_CSS = (
+    "#qtable tr.ss-choice-cursor{outline:3px solid #f5a623;outline-offset:-3px;"
+    "background:rgba(245,166,35,.22)!important;border-radius:6px}"
+)
+
+
+def move_choice(step: int) -> None:
+    """Moves a highlight through the answer rows of an AllInOne card.
+
+    step +1/-1 moves down/up (wrapping around), 0 clicks the highlighted row.
+    On a new card the first press of either direction starts at the first row.
+    The highlight lives as a class on the row, so it is gone on the next card.
+    """
+    assert mw is not None
+    mw.web.eval(
+        "(function(step) { "
+        "const rows = [...document.querySelectorAll('#qtable tr')].filter(r => r.querySelector('input')); "
+        "if (!rows.length) return; "
+        "if (!document.getElementById('ss-choice-css')) { "
+        "const st = document.createElement('style'); st.id = 'ss-choice-css'; "
+        f"st.textContent = {CHOICE_CURSOR_CSS!r}; document.head.appendChild(st); }} "
+        "let i = rows.findIndex(r => r.classList.contains('ss-choice-cursor')); "
+        "if (step === 0) { if (i >= 0) { rows[i].querySelector('input').click(); return; } i = -1; step = 1; } "
+        "if (i >= 0) rows[i].classList.remove('ss-choice-cursor'); "
+        "i = i < 0 ? 0 : (i + step + rows.length) % rows.length; "
+        "rows[i].classList.add('ss-choice-cursor'); "
+        "rows[i].scrollIntoView({block: 'nearest', behavior: 'smooth'}); "
+        f"}})({step})"
+    )
+
+
 def browser_action(key: str) -> None:
     """Video control and tabs of the Smart Study browser."""
     from ... import browser_features
@@ -178,6 +209,9 @@ button_actions: dict[str, Callable[[], Any]] = {
     "Choice 3":                 partial(choose_option, 3),
     "Choice 4":                 partial(choose_option, 4),
     "Choice 5":                 partial(choose_option, 5),
+    "Choice Up":                partial(move_choice, -1),
+    "Choice Down":              partial(move_choice, 1),
+    "Choice Select":            partial(move_choice, 0),
     "Set Due Date":             mw.reviewer.on_set_due,                     # Not Tested
     "Toggle IO Masks":          toggle_image_occlusion_masks,                
     "Video Play/Pause":         partial(browser_action, "play_pause"),
@@ -248,7 +282,7 @@ REVIEW_ACTIONS = [
     "Record Voice",     "Replay Voice",     "Edit Note",        "Set Due Date",
     "Card Info",        "Previous Card Info",                   "Toggle IO Masks",
     "Choice 1",         "Choice 2",         "Choice 3",         "Choice 4",
-    "Choice 5",
+    "Choice 5",         "Choice Up",        "Choice Down",      "Choice Select",
 ]
 
 STATE_ACTIONS = {

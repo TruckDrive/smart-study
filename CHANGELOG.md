@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 – 2026-12-12
+
+- **Controller – choose any answer**: new Contanki actions *Choice Up*, *Choice Down* and *Choice Select* for AllInOne cards. Up/Down move an orange frame through the answer rows (wrapping around, the page scrolls along), Select ticks the framed row. On a new card the first press starts at the first answer. Useful for questions with more than five options, where *Choice 1–5* run out
+
 ## 3.1.0 – 2026-11-17
 
 Notebook and mind map are removed.
